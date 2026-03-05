@@ -1,0 +1,32 @@
+Notas de versiones - Grafos dirigidos en Prolog
+Curso: Logica y Programacion | Prof. Ramiro A. Barrios Valencia
+
+========================================================
+
+Version 1.0 - Base de hechos y consultas directas
+
+Se construyo la base de hechos del grafo dirigido con los 8 arcos y sus costos. Se implementaron tres consultas basicas: conectado/2 para verificar si hay un arco directo entre dos nodos, vecinos/3 para obtener los vecinos de un nodo con su costo, y tiene_aristas/1 para confirmar si un nodo tiene al menos una arista saliente.
+
+Funciona correctamente para consultas de conexion directa, devolucion de vecinos con costo, y deteccion de nodos sumidero como Winnipeg.
+
+Limitaciones detectadas: no es posible calcular el costo de una ruta con mas de un salto. Ademas, conectado/2 devuelve false para nodos que si estan conectados de forma indirecta, lo que genera resultados engañosos. No hay forma de saber si dos nodos estan relacionados en general, solo si existe un arco directo entre ellos.
+
+========================================================
+
+Version 1.1 - Calculo de costos con escala
+
+Se agrego costo_con_escala/4 para calcular el costo de ir de un nodo X a un nodo Z pasando por un nodo intermedio Y, y dos_saltos/3 para encontrar todos los destinos alcanzables desde X en exactamente dos saltos con su costo acumulado.
+
+Corrige de la version anterior: ya es posible calcular costos de rutas con escala y obtener multiples destinos a dos pasos desde un nodo origen.
+
+Errores que persisten y nuevos problemas: los predicados solo funcionan para rutas de exactamente dos saltos, si el camino requiere tres o mas pasos el programa falla aunque la ruta exista. Sigue sin poder responder si dos nodos estan conectados en general. Adicionalmente se detecto que si el grafo tuviera un ciclo el programa podria entrar en un bucle o devolver resultados incorrectos, ya que no hay ningun control de nodos ya visitados.
+
+========================================================
+
+Version 2.0 - Busqueda con backtracking y control de ciclos
+
+Se reescribio el nucleo del programa usando el predicado recursivo camino/4, que busca caminos de cualquier longitud llevando una lista de nodos ya visitados para evitar ciclos. Se agrego puede_viajar/2 como predicado principal de consulta y encontrar_ruta/4 para obtener el camino completo junto con su costo total mediante costo_camino/2.
+
+Corrige de la version anterior: ahora es posible encontrar caminos de cualquier longitud sin limitarse a dos saltos. La lista de visitados en camino/4 resuelve el problema de los ciclos. Con esto se puede responder la pregunta principal del problema: can_travel(edmonton, calgary) devuelve false, lo que es correcto ya que aunque Calgary conecta con Edmonton, la relacion inversa no existe en el grafo dirigido.
+
+Limitaciones que quedan: el programa devuelve todas las rutas posibles sin priorizar la mas corta. En grafos de mayor tamaño la busqueda en profundidad puede volverse lenta. No se implemento ninguna heuristica ni orden de preferencia entre rutas.
